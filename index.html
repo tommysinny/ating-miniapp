@@ -7,84 +7,57 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #e8ebf2;
-      --surface: #f8f9fc;
-      --text: #1c2540;
-      --muted: #5d6783;
-      --line: #c9cfdd;
-      --accent: #36527f;
-      --accent-text: #ffffff;
-      --gold: #c99a2e;
-      --gold-text: #1c2540;
-      --sky: #d3d9ea;
-      --sky-ink: #aab5d1;
+      --bg: #e8ebf2; --surface: #f8f9fc; --text: #1c2540; --muted: #5d6783;
+      --line: #c9cfdd; --accent: #36527f; --accent-text: #ffffff;
+      --gold: #c99a2e; --gold-text: #1c2540; --sky: #d3d9ea; --sky-ink: #aab5d1;
       --error: #b3261e;
       --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --tabs: 64px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0e1525;
-        --surface: #172034;
-        --text: #e6e9f2;
-        --muted: #9aa5c0;
-        --line: #2b3857;
-        --accent: #8fb0e6;
-        --accent-text: #0e1525;
-        --gold: #e0b24f;
-        --gold-text: #0e1525;
-        --sky: #1f2c4a;
-        --sky-ink: #384b75;
+        --bg: #0e1525; --surface: #172034; --text: #e6e9f2; --muted: #9aa5c0;
+        --line: #2b3857; --accent: #8fb0e6; --accent-text: #0e1525;
+        --gold: #e0b24f; --gold-text: #0e1525; --sky: #1f2c4a; --sky-ink: #384b75;
         --error: #f2867f;
       }
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 22px 16px 36px;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; padding: 22px 16px 32px;
+      background: var(--bg); color: var(--text);
       font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif;
     }
+    body.tabs { padding-bottom: calc(var(--tabs) + 28px + env(safe-area-inset-bottom, 0px)); }
+    body.tabs.on-feed { padding-bottom: calc(var(--tabs) + 120px + env(safe-area-inset-bottom, 0px)); }
     main { max-width: 480px; margin: 0 auto; }
     section { display: none; }
     section.active { display: block; }
-
-    h1 {
-      font: 600 31px/1.15 var(--serif);
-      letter-spacing: -0.01em;
-      margin: 0 0 6px;
-    }
+    h1 { font: 600 31px/1.15 var(--serif); letter-spacing: -0.01em; margin: 0 0 6px; }
     .sub { margin: 0 0 22px; color: var(--muted); }
 
     label { display: block; margin: 0 0 16px; font-weight: 600; font-size: 14px; color: var(--muted); }
     input, select, textarea {
       display: block; width: 100%; margin-top: 6px; padding: 12px 13px;
       border: 1px solid var(--line); border-radius: 10px;
-      background: var(--surface); color: var(--text);
-      font: inherit; font-weight: 400;
+      background: var(--surface); color: var(--text); font: inherit; font-weight: 400;
     }
     textarea { min-height: 104px; resize: vertical; }
-    input:focus-visible, select:focus-visible, textarea:focus-visible,
-    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .error { color: var(--error); font-size: 14px; min-height: 20px; margin: 0 0 8px; }
-
-    button {
-      width: 100%; padding: 14px; border: 0; border-radius: 12px;
-      background: var(--accent); color: var(--accent-text);
-      font: inherit; font-weight: 600; cursor: pointer;
-    }
+    button { font: inherit; cursor: pointer; }
     button:disabled { opacity: 0.55; cursor: default; }
-    button.secondary {
-      background: transparent; color: var(--accent);
-      border: 1px solid var(--line); margin-top: 10px;
+    .primary {
+      width: 100%; padding: 14px; border: 0; border-radius: 12px;
+      background: var(--accent); color: var(--accent-text); font-weight: 600;
+    }
+    .secondary {
+      width: 100%; padding: 14px; border-radius: 12px; margin-top: 10px;
+      background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 600;
     }
 
-    /* Карточка анкеты: главный элемент оформления */
-    .card {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 18px; margin-bottom: 16px; overflow: hidden;
-    }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
     .band { height: 96px; background: var(--sky); }
     .skyline { display: block; width: 100%; height: 100%; fill: var(--sky-ink); }
     .monogram {
@@ -95,26 +68,63 @@
       font: 600 28px/1 var(--serif);
     }
     .profile .body { padding: 12px 22px 24px; }
-    .profile h2 {
-      font: 600 29px/1.2 var(--serif); letter-spacing: -0.01em; margin: 0 0 4px;
-    }
+    .profile h2 { font: 600 29px/1.2 var(--serif); letter-spacing: -0.01em; margin: 0 0 4px; }
     .meta { color: var(--muted); }
     .about { margin: 16px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .profile.in { animation: rise 0.28s ease-out; }
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: none; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .profile.in { animation: none; }
-    }
-
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .actions .skip { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
-    .actions .like { background: var(--gold); color: var(--gold-text); }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .profile.in { animation: none; } }
     .empty { text-align: center; color: var(--muted); padding: 32px 8px; font: 18px/1.5 var(--serif); }
 
-    #matchBox { padding: 28px 22px; text-align: center; border-top: 5px solid var(--gold); }
+    /* Круглые кнопки над панелью вкладок */
+    .actions {
+      position: fixed; left: 0; right: 0; z-index: 5;
+      bottom: calc(var(--tabs) + 14px + env(safe-area-inset-bottom, 0px));
+      display: flex; justify-content: center; gap: 28px; pointer-events: none;
+    }
+    .actions[hidden] { display: none; }
+    .round {
+      pointer-events: auto; width: 68px; height: 68px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+      box-shadow: 0 4px 14px rgba(14, 21, 37, 0.22);
+    }
+    .round svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .round.skip { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+    .round.like { background: var(--gold); color: var(--gold-text); border: 0; }
+    .round.like svg { fill: currentColor; }
+
+    /* Панель вкладок */
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+      display: none; background: var(--surface); border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body.tabs .tabbar { display: flex; }
+    .tab {
+      flex: 1; height: var(--tabs); border: 0; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 12px; font-weight: 600;
+    }
+    .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .tab[aria-selected="true"] { color: var(--accent); }
+
+    /* Мэтчи */
+    .match-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px; }
+    .match-item .monogram { margin: 0; width: 52px; height: 52px; font-size: 22px; border: 0; flex: none; }
+    .match-item .info { flex: 1; min-width: 0; }
+    .match-item .name { font: 600 19px/1.2 var(--serif); }
+    .match-item .write {
+      flex: none; border: 0; border-radius: 10px; padding: 9px 14px;
+      background: var(--accent); color: var(--accent-text); font-weight: 600; font-size: 14px;
+    }
+
+    /* Окно мэтча */
+    .overlay {
+      position: fixed; inset: 0; z-index: 20; display: none; padding: 20px;
+      align-items: center; justify-content: center; background: rgba(14, 21, 37, 0.62);
+    }
+    .overlay.open { display: flex; }
+    #matchBox { width: 100%; max-width: 380px; padding: 28px 22px; text-align: center; border-top: 5px solid var(--gold); }
     #matchBox h2 { font: 600 28px/1.2 var(--serif); margin: 0 0 8px; }
   </style>
 </head>
@@ -126,8 +136,45 @@
     <p class="sub">Сервер может просыпаться до минуты, подождите.</p>
   </section>
 
-  <section id="formView">
-    <h1>Ваша анкета</h1>
+  <section id="feedView">
+    <div id="profileCard" class="card profile" hidden>
+      <div class="band">
+        <svg class="skyline" viewBox="0 0 360 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <rect x="0" y="72" width="360" height="24"/>
+          <rect x="52" y="54" width="44" height="18"/>
+          <polygon points="74,6 71,54 77,54"/>
+          <rect x="146" y="50" width="68" height="22"/>
+          <path d="M156 50 Q180 10 204 50 Z"/>
+          <rect x="177" y="20" width="6" height="12"/>
+          <polygon points="180,8 177,20 183,20"/>
+          <rect x="262" y="58" width="40" height="14"/>
+          <polygon points="282,4 278,58 286,58"/>
+          <rect x="318" y="62" width="30" height="10"/>
+        </svg>
+      </div>
+      <div class="monogram" id="cMono"></div>
+      <div class="body">
+        <h2 id="cName"></h2>
+        <div class="meta" id="cMeta"></div>
+        <p class="about" id="cAbout"></p>
+      </div>
+    </div>
+    <div class="empty" id="empty" hidden>
+      Пока подходящих анкет нет. Загляните позже: новые люди появляются каждый день.
+    </div>
+    <p class="error" id="feedError" role="alert"></p>
+  </section>
+
+  <section id="matchesView">
+    <h1>Мэтчи</h1>
+    <p class="sub">Люди, которым вы понравились в ответ.</p>
+    <div id="matchList"></div>
+    <div class="empty" id="matchEmpty" hidden>Пока мэтчей нет. Они появятся, когда лайк станет взаимным.</div>
+    <p class="error" id="matchError" role="alert"></p>
+  </section>
+
+  <section id="profileView">
+    <h1 id="formTitle">Ваша анкета</h1>
     <p class="sub">Знакомства в Санкт-Петербурге. Только для тех, кому исполнилось 18.</p>
     <form id="form" novalidate>
       <label>Имя
@@ -162,55 +209,41 @@
         <textarea id="about" maxlength="300" placeholder="Чем занимаетесь, что любите, какие места в городе вам близки"></textarea>
       </label>
       <p class="error" id="error" role="alert"></p>
-      <button type="submit" id="save">Сохранить анкету</button>
-      <button type="button" class="secondary" id="cancel" hidden>Назад к анкетам</button>
+      <button type="submit" class="primary" id="save">Сохранить анкету</button>
     </form>
   </section>
 
-  <section id="feedView">
-    <div id="profileCard" class="card profile" hidden>
-      <div class="band">
-        <svg class="skyline" viewBox="0 0 360 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <rect x="0" y="72" width="360" height="24"/>
-          <rect x="52" y="54" width="44" height="18"/>
-          <polygon points="74,6 71,54 77,54"/>
-          <rect x="146" y="50" width="68" height="22"/>
-          <path d="M156 50 Q180 10 204 50 Z"/>
-          <rect x="177" y="20" width="6" height="12"/>
-          <polygon points="180,8 177,20 183,20"/>
-          <rect x="262" y="58" width="40" height="14"/>
-          <polygon points="282,4 278,58 286,58"/>
-          <rect x="318" y="62" width="30" height="10"/>
-        </svg>
-      </div>
-      <div class="monogram" id="cMono"></div>
-      <div class="body">
-        <h2 id="cName"></h2>
-        <div class="meta" id="cMeta"></div>
-        <p class="about" id="cAbout"></p>
-      </div>
-    </div>
-    <div class="actions" id="actions" hidden>
-      <button type="button" class="skip" id="skip">Пропустить</button>
-      <button type="button" class="like" id="like">Нравится</button>
-    </div>
-    <div class="empty" id="empty" hidden>
-      Пока подходящих анкет нет. Загляните позже: новые люди появляются каждый день.
-    </div>
-    <p class="error" id="feedError" role="alert"></p>
-    <button type="button" class="secondary" id="editProfile">Моя анкета</button>
-  </section>
-
-  <section id="matchView">
-    <div class="card" id="matchBox">
-      <h2 id="matchTitle"></h2>
-      <p class="sub" id="matchText"></p>
-      <button type="button" id="matchWrite" hidden>Написать</button>
-      <button type="button" class="secondary" id="matchNext">Дальше</button>
-    </div>
-  </section>
-
 </main>
+
+<div class="actions" id="actions" hidden>
+  <button type="button" class="round skip" id="skip" aria-label="Пропустить">
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <button type="button" class="round like" id="like" aria-label="Нравится">
+    <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.8-9.6-9.6A5.4 5.4 0 0 1 12 6.2a5.4 5.4 0 0 1 9.6 4.7c-2.1 4.8-9.6 9.6-9.6 9.6z"/></svg>
+  </button>
+</div>
+
+<nav class="tabbar" role="tablist">
+  <button class="tab" role="tab" data-tab="feed" aria-selected="true">
+    <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 15h6"/></svg>Лента
+  </button>
+  <button class="tab" role="tab" data-tab="matches" aria-selected="false">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Мэтчи
+  </button>
+  <button class="tab" role="tab" data-tab="profile" aria-selected="false">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Моя анкета
+  </button>
+</nav>
+
+<div class="overlay" id="overlay">
+  <div class="card" id="matchBox">
+    <h2 id="matchTitle"></h2>
+    <p class="sub" id="matchText"></p>
+    <button type="button" class="primary" id="matchWrite" hidden>Написать</button>
+    <button type="button" class="secondary" id="matchNext">Продолжить</button>
+  </div>
+</div>
 
 <script>
   const tg = window.Telegram.WebApp;
@@ -232,29 +265,42 @@
     '<option value="">Выберите</option>' +
     districts.map((d) => `<option>${d}</option>`).join("");
 
-  function show(id) {
-    document.querySelectorAll("section").forEach((s) => s.classList.remove("active"));
-    $(id).classList.add("active");
-    window.scrollTo(0, 0);
-  }
-
   async function api(path, method = "GET", body) {
     const res = await fetch(API_URL + path, {
       method,
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "tma " + tg.initData,
-      },
+      headers: { "Content-Type": "application/json", "Authorization": "tma " + tg.initData },
       body: body ? JSON.stringify(body) : undefined,
     });
-    if (!res.ok) {
-      throw new Error(res.status + ": " + (await res.text()));
-    }
+    if (!res.ok) throw new Error(res.status + ": " + (await res.text()));
     return res.json();
   }
 
   let hasProfile = false;
   let current = null;
+
+  // ---------- Вкладки ----------
+  function showView(id) {
+    document.querySelectorAll("section").forEach((s) => s.classList.remove("active"));
+    $(id).classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  function setTab(name) {
+    document.querySelectorAll(".tab").forEach((t) =>
+      t.setAttribute("aria-selected", String(t.dataset.tab === name)));
+    document.body.classList.toggle("on-feed", name === "feed");
+    $("actions").hidden = true;
+    if (name === "feed") { showView("feedView"); openFeed(); }
+    else if (name === "matches") { showView("matchesView"); loadMatches(); }
+    else { $("formTitle").textContent = "Моя анкета"; showView("profileView"); }
+  }
+  document.querySelectorAll(".tab").forEach((t) =>
+    t.addEventListener("click", () => setTab(t.dataset.tab)));
+
+  function enableTabs() {
+    hasProfile = true;
+    document.body.classList.add("tabs");
+  }
 
   // ---------- Анкета ----------
   function fillForm(p) {
@@ -288,8 +334,8 @@
     $("save").disabled = true;
     try {
       await api("/api/profile", "POST", { name, age, gender, looking, district, about });
-      hasProfile = true;
-      openFeed();
+      enableTabs();
+      setTab("feed");
     } catch (err) {
       $("error").textContent = "Не удалось сохранить: " + err.message;
     } finally {
@@ -297,15 +343,8 @@
     }
   });
 
-  $("editProfile").addEventListener("click", () => {
-    $("cancel").hidden = !hasProfile;
-    show("formView");
-  });
-  $("cancel").addEventListener("click", openFeed);
-
   // ---------- Лента ----------
   async function openFeed() {
-    show("feedView");
     $("feedError").textContent = "";
     $("profileCard").hidden = true;
     $("actions").hidden = true;
@@ -316,10 +355,7 @@
       $("feedError").textContent = "Не удалось загрузить анкеты: " + err.message;
       return;
     }
-    if (!current) {
-      $("empty").hidden = false;
-      return;
-    }
+    if (!current) { $("empty").hidden = false; return; }
     $("cName").textContent = `${current.name}, ${current.age}`;
     $("cMeta").textContent = `${genderWord[current.gender]} · ${current.district} район`;
     $("cAbout").textContent = current.about;
@@ -339,11 +375,8 @@
     $("feedError").textContent = "";
     try {
       const r = await api("/api/swipe", "POST", { to_id: current.tg_id, liked });
-      if (r.match) {
-        showMatch(r);
-      } else {
-        await openFeed();
-      }
+      if (r.match) showMatch(r);
+      else await openFeed();
     } catch (err) {
       $("feedError").textContent = "Не удалось отправить: " + err.message;
     } finally {
@@ -354,37 +387,81 @@
   $("skip").addEventListener("click", () => sendSwipe(false));
   $("like").addEventListener("click", () => sendSwipe(true));
 
-  // ---------- Мэтч ----------
+  // ---------- Мэтчи ----------
+  async function loadMatches() {
+    $("matchError").textContent = "";
+    $("matchEmpty").hidden = true;
+    const list = $("matchList");
+    list.innerHTML = "";
+    let items;
+    try {
+      items = await api("/api/matches");
+    } catch (err) {
+      $("matchError").textContent = "Не удалось загрузить мэтчи: " + err.message;
+      return;
+    }
+    if (!items.length) { $("matchEmpty").hidden = false; return; }
+    items.forEach((m) => {
+      const row = document.createElement("div");
+      row.className = "card match-item";
+      const mono = document.createElement("div");
+      mono.className = "monogram";
+      mono.textContent = m.name.trim().charAt(0).toUpperCase();
+      const info = document.createElement("div");
+      info.className = "info";
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = `${m.name}, ${m.age}`;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = `${m.district} район`;
+      info.append(name, meta);
+      row.append(mono, info);
+      if (m.link) {
+        const b = document.createElement("button");
+        b.className = "write";
+        b.textContent = "Написать";
+        b.addEventListener("click", () => tg.openTelegramLink(m.link));
+        row.append(b);
+      }
+      list.append(row);
+    });
+  }
+
+  // ---------- Окно мэтча ----------
   let matchLink = null;
   function showMatch(r) {
     $("matchTitle").textContent = `Мэтч с ${r.name}!`;
     matchLink = r.link;
     $("matchText").textContent = r.link
       ? "Вы понравились друг другу. Напишите первым(ой)."
-      : "Вы понравились друг другу. Мы отправили вам сообщение в боте со ссылкой на профиль.";
+      : "Вы понравились друг другу. Ссылка на профиль пришла вам в сообщении от бота.";
     $("matchWrite").hidden = !r.link;
-    show("matchView");
+    $("overlay").classList.add("open");
   }
-  $("matchWrite").addEventListener("click", () => {
-    if (matchLink) tg.openTelegramLink(matchLink);
-  });
-  $("matchNext").addEventListener("click", openFeed);
+  function closeMatch() {
+    $("overlay").classList.remove("open");
+    openFeed();
+  }
+  $("matchWrite").addEventListener("click", () => { if (matchLink) tg.openTelegramLink(matchLink); });
+  $("matchNext").addEventListener("click", closeMatch);
 
   // ---------- Старт ----------
   (async function init() {
     try {
       const p = await api("/api/profile");
       if (p) {
-        hasProfile = true;
         fillForm(p);
-        openFeed();
+        enableTabs();
+        setTab("feed");
       } else {
         const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
         if (u && u.first_name) $("name").value = u.first_name;
-        show("formView");
+        $("formTitle").textContent = "Создайте анкету";
+        showView("profileView");
       }
     } catch (err) {
-      show("formView");
+      showView("profileView");
       $("error").textContent = "Не удалось связаться с сервером: " + err.message;
     }
   })();
