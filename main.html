@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Знакомства в Петербурге</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #e8ebf2;
+      --surface: #f8f9fc;
+      --text: #1c2540;
+      --muted: #5d6783;
+      --line: #c9cfdd;
+      --accent: #36527f;
+      --accent-text: #ffffff;
+      --gold: #c99a2e;
+      --gold-text: #1c2540;
+      --sky: #d3d9ea;
+      --sky-ink: #aab5d1;
+      --error: #b3261e;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1525;
+        --surface: #172034;
+        --text: #e6e9f2;
+        --muted: #9aa5c0;
+        --line: #2b3857;
+        --accent: #8fb0e6;
+        --accent-text: #0e1525;
+        --gold: #e0b24f;
+        --gold-text: #0e1525;
+        --sky: #1f2c4a;
+        --sky-ink: #384b75;
+        --error: #f2867f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 22px 16px 36px;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 480px; margin: 0 auto; }
+    section { display: none; }
+    section.active { display: block; }
+
+    h1 {
+      font: 600 31px/1.15 var(--serif);
+      letter-spacing: -0.01em;
+      margin: 0 0 6px;
+    }
+    .sub { margin: 0 0 22px; color: var(--muted); }
+
+    label { display: block; margin: 0 0 16px; font-weight: 600; font-size: 14px; color: var(--muted); }
+    input, select, textarea {
+      display: block; width: 100%; margin-top: 6px; padding: 12px 13px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: var(--surface); color: var(--text);
+      font: inherit; font-weight: 400;
+    }
+    textarea { min-height: 104px; resize: vertical; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible,
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .error { color: var(--error); font-size: 14px; min-height: 20px; margin: 0 0 8px; }
+
+    button {
+      width: 100%; padding: 14px; border: 0; border-radius: 12px;
+      background: var(--accent); color: var(--accent-text);
+      font: inherit; font-weight: 600; cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: default; }
+    button.secondary {
+      background: transparent; color: var(--accent);
+      border: 1px solid var(--line); margin-top: 10px;
+    }
+
+    /* Карточка анкеты: главный элемент оформления */
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; margin-bottom: 16px; overflow: hidden;
+    }
+    .band { height: 96px; background: var(--sky); }
+    .skyline { display: block; width: 100%; height: 100%; fill: var(--sky-ink); }
+    .monogram {
+      width: 64px; height: 64px; margin: -32px 0 0 22px; position: relative;
+      border-radius: 50%; border: 4px solid var(--surface);
+      background: var(--gold); color: var(--gold-text);
+      display: flex; align-items: center; justify-content: center;
+      font: 600 28px/1 var(--serif);
+    }
+    .profile .body { padding: 12px 22px 24px; }
+    .profile h2 {
+      font: 600 29px/1.2 var(--serif); letter-spacing: -0.01em; margin: 0 0 4px;
+    }
+    .meta { color: var(--muted); }
+    .about { margin: 16px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .profile.in { animation: rise 0.28s ease-out; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .profile.in { animation: none; }
+    }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .actions .skip { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+    .actions .like { background: var(--gold); color: var(--gold-text); }
+    .empty { text-align: center; color: var(--muted); padding: 32px 8px; font: 18px/1.5 var(--serif); }
+
+    #matchBox { padding: 28px 22px; text-align: center; border-top: 5px solid var(--gold); }
+    #matchBox h2 { font: 600 28px/1.2 var(--serif); margin: 0 0 8px; }
+  </style>
+</head>
+<body>
+<main>
+
+  <section id="loadingView" class="active">
+    <h1>Загрузка</h1>
+    <p class="sub">Сервер может просыпаться до минуты, подождите.</p>
+  </section>
+
+  <section id="formView">
+    <h1>Ваша анкета</h1>
+    <p class="sub">Знакомства в Санкт-Петербурге. Только для тех, кому исполнилось 18.</p>
+    <form id="form" novalidate>
+      <label>Имя
+        <input id="name" maxlength="40" autocomplete="given-name" placeholder="Как вас зовут">
+      </label>
+      <div class="row">
+        <label>Возраст
+          <input id="age" type="number" inputmode="numeric" min="18" max="99" placeholder="18+">
+        </label>
+        <label>Я
+          <select id="gender">
+            <option value="">Выберите</option>
+            <option value="m">Парень</option>
+            <option value="f">Девушка</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Ищу
+          <select id="looking">
+            <option value="">Выберите</option>
+            <option value="m">Парня</option>
+            <option value="f">Девушку</option>
+            <option value="any">Не важно</option>
+          </select>
+        </label>
+        <label>Район
+          <select id="district"></select>
+        </label>
+      </div>
+      <label>О себе
+        <textarea id="about" maxlength="300" placeholder="Чем занимаетесь, что любите, какие места в городе вам близки"></textarea>
+      </label>
+      <p class="error" id="error" role="alert"></p>
+      <button type="submit" id="save">Сохранить анкету</button>
+      <button type="button" class="secondary" id="cancel" hidden>Назад к анкетам</button>
+    </form>
+  </section>
+
+  <section id="feedView">
+    <div id="profileCard" class="card profile" hidden>
+      <div class="band">
+        <svg class="skyline" viewBox="0 0 360 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <rect x="0" y="72" width="360" height="24"/>
+          <rect x="52" y="54" width="44" height="18"/>
+          <polygon points="74,6 71,54 77,54"/>
+          <rect x="146" y="50" width="68" height="22"/>
+          <path d="M156 50 Q180 10 204 50 Z"/>
+          <rect x="177" y="20" width="6" height="12"/>
+          <polygon points="180,8 177,20 183,20"/>
+          <rect x="262" y="58" width="40" height="14"/>
+          <polygon points="282,4 278,58 286,58"/>
+          <rect x="318" y="62" width="30" height="10"/>
+        </svg>
+      </div>
+      <div class="monogram" id="cMono"></div>
+      <div class="body">
+        <h2 id="cName"></h2>
+        <div class="meta" id="cMeta"></div>
+        <p class="about" id="cAbout"></p>
+      </div>
+    </div>
+    <div class="actions" id="actions" hidden>
+      <button type="button" class="skip" id="skip">Пропустить</button>
+      <button type="button" class="like" id="like">Нравится</button>
+    </div>
+    <div class="empty" id="empty" hidden>
+      Пока подходящих анкет нет. Загляните позже: новые люди появляются каждый день.
+    </div>
+    <p class="error" id="feedError" role="alert"></p>
+    <button type="button" class="secondary" id="editProfile">Моя анкета</button>
+  </section>
+
+  <section id="matchView">
+    <div class="card" id="matchBox">
+      <h2 id="matchTitle"></h2>
+      <p class="sub" id="matchText"></p>
+      <button type="button" id="matchWrite" hidden>Написать</button>
+      <button type="button" class="secondary" id="matchNext">Дальше</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+
+  const API_URL = "https://dating-bot-nwuw.onrender.com";
+
+  const $ = (id) => document.getElementById(id);
+  const districts = [
+    "Адмиралтейский", "Василеостровский", "Выборгский", "Калининский",
+    "Кировский", "Колпинский", "Красногвардейский", "Красносельский",
+    "Кронштадтский", "Курортный", "Московский", "Невский", "Петроградский",
+    "Петродворцовый", "Приморский", "Пушкинский", "Фрунзенский", "Центральный"
+  ];
+  const genderWord = { m: "Парень", f: "Девушка" };
+
+  $("district").innerHTML =
+    '<option value="">Выберите</option>' +
+    districts.map((d) => `<option>${d}</option>`).join("");
+
+  function show(id) {
+    document.querySelectorAll("section").forEach((s) => s.classList.remove("active"));
+    $(id).classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  async function api(path, method = "GET", body) {
+    const res = await fetch(API_URL + path, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "tma " + tg.initData,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!res.ok) {
+      throw new Error(res.status + ": " + (await res.text()));
+    }
+    return res.json();
+  }
+
+  let hasProfile = false;
+  let current = null;
+
+  // ---------- Анкета ----------
+  function fillForm(p) {
+    $("name").value = p.name;
+    $("age").value = p.age;
+    $("gender").value = p.gender;
+    $("looking").value = p.looking;
+    $("district").value = p.district;
+    $("about").value = p.about;
+  }
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("name").value.trim();
+    const age = Number($("age").value);
+    const gender = $("gender").value;
+    const looking = $("looking").value;
+    const district = $("district").value;
+    const about = $("about").value.trim();
+
+    let error = "";
+    if (!name) error = "Введите имя.";
+    else if (!Number.isInteger(age) || age < 18 || age > 99)
+      error = "Возраст должен быть от 18 до 99 лет.";
+    else if (!gender) error = "Укажите, кто вы.";
+    else if (!looking) error = "Укажите, кого вы ищете.";
+    else if (!district) error = "Выберите район.";
+    $("error").textContent = error;
+    if (error) return;
+
+    $("save").disabled = true;
+    try {
+      await api("/api/profile", "POST", { name, age, gender, looking, district, about });
+      hasProfile = true;
+      openFeed();
+    } catch (err) {
+      $("error").textContent = "Не удалось сохранить: " + err.message;
+    } finally {
+      $("save").disabled = false;
+    }
+  });
+
+  $("editProfile").addEventListener("click", () => {
+    $("cancel").hidden = !hasProfile;
+    show("formView");
+  });
+  $("cancel").addEventListener("click", openFeed);
+
+  // ---------- Лента ----------
+  async function openFeed() {
+    show("feedView");
+    $("feedError").textContent = "";
+    $("profileCard").hidden = true;
+    $("actions").hidden = true;
+    $("empty").hidden = true;
+    try {
+      current = await api("/api/feed");
+    } catch (err) {
+      $("feedError").textContent = "Не удалось загрузить анкеты: " + err.message;
+      return;
+    }
+    if (!current) {
+      $("empty").hidden = false;
+      return;
+    }
+    $("cName").textContent = `${current.name}, ${current.age}`;
+    $("cMeta").textContent = `${genderWord[current.gender]} · ${current.district} район`;
+    $("cAbout").textContent = current.about;
+    $("cMono").textContent = current.name.trim().charAt(0).toUpperCase();
+    const card = $("profileCard");
+    card.hidden = false;
+    card.classList.remove("in");
+    void card.offsetWidth;
+    card.classList.add("in");
+    $("actions").hidden = false;
+  }
+
+  async function sendSwipe(liked) {
+    if (!current) return;
+    $("skip").disabled = true;
+    $("like").disabled = true;
+    $("feedError").textContent = "";
+    try {
+      const r = await api("/api/swipe", "POST", { to_id: current.tg_id, liked });
+      if (r.match) {
+        showMatch(r);
+      } else {
+        await openFeed();
+      }
+    } catch (err) {
+      $("feedError").textContent = "Не удалось отправить: " + err.message;
+    } finally {
+      $("skip").disabled = false;
+      $("like").disabled = false;
+    }
+  }
+  $("skip").addEventListener("click", () => sendSwipe(false));
+  $("like").addEventListener("click", () => sendSwipe(true));
+
+  // ---------- Мэтч ----------
+  let matchLink = null;
+  function showMatch(r) {
+    $("matchTitle").textContent = `Мэтч с ${r.name}!`;
+    matchLink = r.link;
+    $("matchText").textContent = r.link
+      ? "Вы понравились друг другу. Напишите первым(ой)."
+      : "Вы понравились друг другу. Мы отправили вам сообщение в боте со ссылкой на профиль.";
+    $("matchWrite").hidden = !r.link;
+    show("matchView");
+  }
+  $("matchWrite").addEventListener("click", () => {
+    if (matchLink) tg.openTelegramLink(matchLink);
+  });
+  $("matchNext").addEventListener("click", openFeed);
+
+  // ---------- Старт ----------
+  (async function init() {
+    try {
+      const p = await api("/api/profile");
+      if (p) {
+        hasProfile = true;
+        fillForm(p);
+        openFeed();
+      } else {
+        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (u && u.first_name) $("name").value = u.first_name;
+        show("formView");
+      }
+    } catch (err) {
+      show("formView");
+      $("error").textContent = "Не удалось связаться с сервером: " + err.message;
+    }
+  })();
+</script>
+</body>
+</html>
