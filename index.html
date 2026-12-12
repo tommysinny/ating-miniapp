@@ -116,6 +116,14 @@
     }
     .tab[aria-selected="true"] { background: var(--tab-on); border-color: var(--line); color: var(--rose); }
 
+    .avatar.has-img { background-size: cover; background-position: center; color: transparent; font-size: 0; }
+    .hero { display: none; height: 380px; background: var(--surface2) center / cover no-repeat; }
+    .profile.with-photo .hero { display: block; }
+    .profile.with-photo .band, .profile.with-photo .avatar { display: none; }
+    .profile.with-photo .body { padding-top: 18px; }
+    .photo-actions { display: flex; gap: 10px; margin-top: 12px; }
+    .photo-actions button { flex: 1; margin: 0; padding: 12px; }
+
     /* Симпатии */
     .sect { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
     .badge { min-width: 40px; text-align: center; padding: 4px 12px; border-radius: 999px; background: var(--surface2); font-weight: 700; }
@@ -172,6 +180,7 @@
 
   <section id="feedView">
     <div id="profileCard" class="card profile" hidden>
+      <div class="hero" id="cHero"></div>
       <div class="band">
         <svg class="skyline" viewBox="0 0 360 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <rect x="0" y="72" width="360" height="24"/><rect x="52" y="54" width="44" height="18"/>
@@ -213,6 +222,11 @@
         <div><h2 id="pName"></h2><div class="meta" id="pMeta"></div></div>
       </div>
       <button type="button" class="primary" id="editBtn">Редактировать</button>
+      <div class="photo-actions">
+        <button type="button" class="secondary" id="photoBtn">Загрузить фото</button>
+        <button type="button" class="secondary" id="photoDel" hidden>Удалить</button>
+      </div>
+      <input type="file" id="photoFile" accept="image/*" hidden>
     </div>
     <div class="card toggle">
       <div class="t"><b id="visTitle">Анкета включена</b><span class="meta" id="visSub">Другие видят анкету</span></div>
@@ -306,6 +320,31 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  const photoCache = new Map();
+  function loadPhoto(id) {
+    if (!photoCache.has(id)) {
+      photoCache.set(id, fetch(API_URL + "/api/photo/" + id, {
+        headers: { "Authorization": "tma " + tg.initData }, cache: "no-store",
+      })
+        .then((r) => { if (!r.ok) throw new Error(); return r.blob(); })
+        .then((b) => URL.createObjectURL(b))
+        .catch(() => { photoCache.delete(id); return null; }));
+    }
+    return photoCache.get(id);
+  }
+  async function paintAvatar(node, p) {
+    node.dataset.pid = p.tg_id;
+    node.classList.remove("has-img");
+    node.style.backgroundImage = "";
+    node.textContent = p.name.trim().charAt(0).toUpperCase();
+    if (!p.has_photo) return;
+    const url = await loadPhoto(p.tg_id);
+    if (url && node.dataset.pid == p.tg_id) {
+      node.style.backgroundImage = `url("${url}")`;
+      node.classList.add("has-img");
+      node.textContent = "";
+    }
+  }
   const districts = [
     "Адмиралтейский", "Василеостровский", "Выборгский", "Калининский",
     "Кировский", "Колпинский", "Красногвардейский", "Красносельский",
@@ -368,7 +407,9 @@
   // ---------- Профиль ----------
   function renderProfile() {
     $("profError").textContent = "";
-    $("pMono").textContent = me.name.trim().charAt(0).toUpperCase();
+    paintAvatar($("pMono"), me);
+    $("photoBtn").textContent = me.has_photo ? "Сменить фото" : "Загрузить фото";
+    $("photoDel").hidden = !me.has_photo;
     $("pName").textContent = `${me.name}, ${me.age}`;
     $("pMeta").textContent = `${me.district} район`;
     $("pAbout").textContent = me.about || "Расскажите о себе: так проще начать разговор.";
@@ -376,8 +417,8 @@
     $("gAge").textContent = me.age;
     $("gGender").textContent = genderWord[me.gender];
     $("gLooking").textContent = lookingWord[me.looking];
-    const filled = [me.name, me.age, me.gender, me.looking, me.district, me.about].filter(Boolean).length;
-    const pct = Math.round((filled / 6) * 100);
+    const filled = [me.name, me.age, me.gender, me.looking, me.district, me.about, me.has_photo].filter(Boolean).length;
+    const pct = Math.round((filled / 7) * 100);
     $("pct").textContent = pct + "%";
     $("barFill").style.width = pct + "%";
     $("visSwitch").setAttribute("aria-checked", String(me.active));
@@ -434,7 +475,11 @@
     try {
       await api("/api/profile", "POST", { name, age, gender, looking, district, about });
       const first = !me;
-      me = { name, age, gender, looking, district, about, active: me ? me.active : true };
+      me = {
+        tg_id: me ? me.tg_id : (tg.initDataUnsafe.user || {}).id,
+        has_photo: me ? me.has_photo : false,
+        name, age, gender, looking, district, about, active: me ? me.active : true,
+      };
       document.body.classList.add("tabs");
       setTab(first ? "feed" : "profile");
     } catch (err) {
@@ -460,7 +505,17 @@
     $("cName").textContent = `${current.name}, ${current.age}`;
     $("cMeta").textContent = `${genderWord[current.gender]} · ${current.district} район`;
     $("cAbout").textContent = current.about;
-    $("cMono").textContent = current.name.trim().charAt(0).toUpperCase();
+    paintAvatar($("cMono"), current);
+    $("cHero").style.backgroundImage = "";
+    $("profileCard").classList.toggle("with-photo", !!current.has_photo);
+    if (current.has_photo) {
+      const id = current.tg_id;
+      loadPhoto(id).then((u) => {
+        if (!current || current.tg_id !== id) return;
+        if (u) $("cHero").style.backgroundImage = `url("${u}")`;
+        else $("profileCard").classList.remove("with-photo");
+      });
+    }
     const card = $("profileCard");
     card.hidden = false;
     card.classList.remove("in");
@@ -497,7 +552,9 @@
     const row = el("div", "card person");
     const info = el("div", "info");
     info.append(el("div", "name", `${p.name}, ${p.age}`), el("div", "meta", `${p.district} район`));
-    row.append(el("div", "avatar", p.name.trim().charAt(0).toUpperCase()), info);
+    const av = el("div", "avatar");
+    paintAvatar(av, p);
+    row.append(av, info);
     return row;
   }
   async function loadLikes() {
@@ -566,6 +623,54 @@
   $("matchNext").addEventListener("click", () => {
     $("overlay").classList.remove("open");
     setTab(tab);
+  });
+
+  // ---------- Фото ----------
+  function toJpeg(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.width, img.height), size = 640;
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("не удалось открыть изображение")); };
+      img.src = url;
+    });
+  }
+  $("photoBtn").addEventListener("click", () => $("photoFile").click());
+  $("photoFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    $("profError").textContent = "";
+    $("photoBtn").disabled = true;
+    try {
+      const data = await toJpeg(file);
+      await api("/api/photo", "POST", { data });
+      photoCache.delete(me.tg_id);
+      me.has_photo = true;
+      renderProfile();
+    } catch (err) {
+      $("profError").textContent = "Не удалось загрузить фото: " + err.message;
+    } finally {
+      $("photoBtn").disabled = false;
+    }
+  });
+  $("photoDel").addEventListener("click", async () => {
+    $("profError").textContent = "";
+    try {
+      await api("/api/photo", "DELETE");
+      photoCache.delete(me.tg_id);
+      me.has_photo = false;
+      renderProfile();
+    } catch (err) {
+      $("profError").textContent = "Не удалось удалить фото: " + err.message;
+    }
   });
 
   // ---------- Старт ----------
