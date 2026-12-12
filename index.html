@@ -1,135 +1,169 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Знакомства в Петербурге</title>
+  <title>spb.love</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #e8ebf2; --surface: #f8f9fc; --text: #1c2540; --muted: #5d6783;
-      --line: #c9cfdd; --accent: #36527f; --accent-text: #ffffff;
-      --gold: #c99a2e; --gold-text: #1c2540; --sky: #d3d9ea; --sky-ink: #aab5d1;
-      --error: #b3261e;
-      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-      --tabs: 64px;
+      --bg: #120b0e; --surface: #1c1217; --surface2: #29191f; --line: #3a2830;
+      --text: #f5eded; --muted: #ab989d; --rose: #e5758f; --gold: #d9b47a;
+      --tab-on: #3b1a26; --error: #ff8f8f;
+      --grad: linear-gradient(135deg, #b22b55, #6a1532);
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0e1525; --surface: #172034; --text: #e6e9f2; --muted: #9aa5c0;
-        --line: #2b3857; --accent: #8fb0e6; --accent-text: #0e1525;
-        --gold: #e0b24f; --gold-text: #0e1525; --sky: #1f2c4a; --sky-ink: #384b75;
-        --error: #f2867f;
-      }
+    :root[data-theme="light"] {
+      --bg: #f8f0f0; --surface: #ffffff; --surface2: #f4e8e9; --line: #e4d1d4;
+      --text: #2a1419; --muted: #7d6268; --rose: #9b2145; --gold: #8f6a2f;
+      --tab-on: #f7e0e5; --error: #b3261e;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 22px 16px 32px;
-      background: var(--bg); color: var(--text);
-      font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0; padding: 18px 16px 36px; background: var(--bg); color: var(--text);
+      font: 16px/1.45 -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
-    body.tabs { padding-bottom: calc(var(--tabs) + 28px + env(safe-area-inset-bottom, 0px)); }
-    body.tabs.on-feed { padding-bottom: calc(var(--tabs) + 120px + env(safe-area-inset-bottom, 0px)); }
+    body.tabs { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+    body.tabs.on-feed { padding-bottom: calc(200px + env(safe-area-inset-bottom, 0px)); }
     main { max-width: 480px; margin: 0 auto; }
     section { display: none; }
     section.active { display: block; }
-    h1 { font: 600 31px/1.15 var(--serif); letter-spacing: -0.01em; margin: 0 0 6px; }
+    button { font: inherit; cursor: pointer; color: inherit; }
+    button:disabled { opacity: 0.55; cursor: default; }
+    :focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+
+    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .logo { font-weight: 800; font-size: 30px; letter-spacing: -0.05em; }
+    .logo span { color: var(--rose); }
+    .icon {
+      width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--surface); display: flex; align-items: center; justify-content: center;
+    }
+    svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+    h1 { font-weight: 800; font-size: 32px; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 6px; }
+    h3 { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
     .sub { margin: 0 0 22px; color: var(--muted); }
+    .meta { color: var(--muted); }
 
     label { display: block; margin: 0 0 16px; font-weight: 600; font-size: 14px; color: var(--muted); }
     input, select, textarea {
-      display: block; width: 100%; margin-top: 6px; padding: 12px 13px;
-      border: 1px solid var(--line); border-radius: 10px;
-      background: var(--surface); color: var(--text); font: inherit; font-weight: 400;
+      display: block; width: 100%; margin-top: 6px; padding: 13px 14px;
+      border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+      color: var(--text); font: inherit; font-weight: 400;
     }
     textarea { min-height: 104px; resize: vertical; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .error { color: var(--error); font-size: 14px; min-height: 20px; margin: 0 0 8px; }
-    button { font: inherit; cursor: pointer; }
-    button:disabled { opacity: 0.55; cursor: default; }
+
     .primary {
-      width: 100%; padding: 14px; border: 0; border-radius: 12px;
-      background: var(--accent); color: var(--accent-text); font-weight: 600;
+      width: 100%; padding: 15px; border: 0; border-radius: 16px; color: #fff;
+      background: var(--grad); font-weight: 700;
     }
     .secondary {
-      width: 100%; padding: 14px; border-radius: 12px; margin-top: 10px;
-      background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 600;
+      width: 100%; padding: 15px; border-radius: 16px; margin-top: 10px;
+      background: var(--surface2); border: 1px solid var(--line); font-weight: 700;
     }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 18px; margin-bottom: 14px; }
 
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
-    .band { height: 96px; background: var(--sky); }
-    .skyline { display: block; width: 100%; height: 100%; fill: var(--sky-ink); }
-    .monogram {
-      width: 64px; height: 64px; margin: -32px 0 0 22px; position: relative;
-      border-radius: 50%; border: 4px solid var(--surface);
-      background: var(--gold); color: var(--gold-text);
-      display: flex; align-items: center; justify-content: center;
-      font: 600 28px/1 var(--serif);
+    /* Карточка анкеты в ленте */
+    .profile { padding: 0; overflow: hidden; }
+    .band { height: 110px; background: var(--surface2); }
+    .skyline { display: block; width: 100%; height: 100%; fill: var(--tab-on); }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 22px; flex: none; color: #fff;
+      background: var(--grad); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 28px;
     }
-    .profile .body { padding: 12px 22px 24px; }
-    .profile h2 { font: 600 29px/1.2 var(--serif); letter-spacing: -0.01em; margin: 0 0 4px; }
-    .meta { color: var(--muted); }
-    .about { margin: 16px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .profile .avatar { margin: -32px 0 0 20px; border: 4px solid var(--surface); position: relative; }
+    .profile .body { padding: 12px 20px 22px; }
+    .profile h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 4px; }
+    .about { margin: 14px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .profile.in { animation: rise 0.28s ease-out; }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .profile.in { animation: none; } }
-    .empty { text-align: center; color: var(--muted); padding: 32px 8px; font: 18px/1.5 var(--serif); }
+    .empty { text-align: center; color: var(--muted); padding: 40px 8px; }
+    .empty b { display: block; color: var(--text); font-size: 24px; margin-bottom: 6px; }
 
-    /* Круглые кнопки над панелью вкладок */
+    /* Круглые кнопки */
     .actions {
-      position: fixed; left: 0; right: 0; z-index: 5;
-      bottom: calc(var(--tabs) + 14px + env(safe-area-inset-bottom, 0px));
-      display: flex; justify-content: center; gap: 28px; pointer-events: none;
+      position: fixed; left: 0; right: 0; z-index: 5; display: flex; justify-content: center;
+      align-items: center; gap: 26px; pointer-events: none;
+      bottom: calc(100px + env(safe-area-inset-bottom, 0px));
     }
     .actions[hidden] { display: none; }
     .round {
-      pointer-events: auto; width: 68px; height: 68px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center; padding: 0;
-      box-shadow: 0 4px 14px rgba(14, 21, 37, 0.22);
+      pointer-events: auto; border-radius: 50%; padding: 0; display: flex; align-items: center;
+      justify-content: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
-    .round svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-    .round.skip { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
-    .round.like { background: var(--gold); color: var(--gold-text); border: 0; }
-    .round.like svg { fill: currentColor; }
+    .round svg, .mini svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .round.skip { width: 60px; height: 60px; background: var(--surface2); border: 1px solid var(--line); color: var(--muted); }
+    .round.like { width: 72px; height: 72px; background: var(--grad); border: 0; color: #fff; }
+    .round.like svg, .mini.like svg { fill: currentColor; }
+    .round svg { width: 30px; height: 30px; }
 
-    /* Панель вкладок */
+    /* Плавающая панель вкладок */
     .tabbar {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-      display: none; background: var(--surface); border-top: 1px solid var(--line);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      position: fixed; left: 14px; right: 14px; z-index: 10; display: none; padding: 6px; gap: 4px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--surface); border: 1px solid var(--line); border-radius: 28px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     }
     body.tabs .tabbar { display: flex; }
     .tab {
-      flex: 1; height: var(--tabs); border: 0; background: transparent; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      font-size: 12px; font-weight: 600;
+      flex: 1; height: 56px; border-radius: 22px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 12px; font-weight: 700;
     }
-    .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    .tab[aria-selected="true"] { color: var(--accent); }
+    .tab[aria-selected="true"] { background: var(--tab-on); border-color: var(--line); color: var(--rose); }
 
-    /* Мэтчи */
-    .match-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px; }
-    .match-item .monogram { margin: 0; width: 52px; height: 52px; font-size: 22px; border: 0; flex: none; }
-    .match-item .info { flex: 1; min-width: 0; }
-    .match-item .name { font: 600 19px/1.2 var(--serif); }
-    .match-item .write {
-      flex: none; border: 0; border-radius: 10px; padding: 9px 14px;
-      background: var(--accent); color: var(--accent-text); font-weight: 600; font-size: 14px;
-    }
+    /* Симпатии */
+    .sect { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
+    .badge { min-width: 40px; text-align: center; padding: 4px 12px; border-radius: 999px; background: var(--surface2); font-weight: 700; }
+    .box { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; color: var(--muted); }
+    .person { display: flex; align-items: center; gap: 14px; padding: 14px; margin-bottom: 10px; border-radius: 22px; }
+    .person .avatar { width: 52px; height: 52px; font-size: 22px; border-radius: 18px; }
+    .person .info { flex: 1; min-width: 0; }
+    .person .name { font-weight: 800; font-size: 18px; }
+    .write { border: 0; border-radius: 14px; padding: 10px 16px; background: var(--grad); color: #fff; font-weight: 700; }
+    .mini { width: 42px; height: 42px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; flex: none; }
+    .mini svg { width: 20px; height: 20px; }
+    .mini.skip { background: var(--surface2); border: 1px solid var(--line); color: var(--muted); }
+    .mini.like { background: var(--grad); border: 0; color: #fff; margin-left: 8px; }
 
-    /* Окно мэтча */
-    .overlay {
-      position: fixed; inset: 0; z-index: 20; display: none; padding: 20px;
-      align-items: center; justify-content: center; background: rgba(14, 21, 37, 0.62);
-    }
+    /* Профиль */
+    .pcard { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .pcard .avatar { width: 84px; height: 84px; border-radius: 28px; font-size: 36px; }
+    .pcard h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+    .toggle { display: flex; align-items: center; gap: 14px; }
+    .toggle .t { flex: 1; }
+    .toggle b { display: block; font-size: 18px; }
+    .switch { width: 54px; height: 32px; border-radius: 999px; border: 0; padding: 3px; background: var(--surface2); position: relative; flex: none; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+    .switch[aria-checked="true"] { background: var(--grad); }
+    .switch[aria-checked="true"]::after { transform: translateX(22px); }
+    .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .pct { font-weight: 800; color: var(--rose); font-size: 20px; }
+    .bar { height: 8px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #b22b55, var(--gold)); }
+    .link { background: none; border: 0; padding: 0; color: var(--rose); font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+    .grid small { display: block; color: var(--muted); }
+    .grid b { font-size: 17px; }
+
+    .overlay { position: fixed; inset: 0; z-index: 20; display: none; padding: 20px; align-items: center; justify-content: center; background: rgba(10, 4, 7, 0.72); }
     .overlay.open { display: flex; }
-    #matchBox { width: 100%; max-width: 380px; padding: 28px 22px; text-align: center; border-top: 5px solid var(--gold); }
-    #matchBox h2 { font: 600 28px/1.2 var(--serif); margin: 0 0 8px; }
+    #matchBox { width: 100%; max-width: 380px; padding: 30px 22px; text-align: center; margin: 0; }
+    #matchBox h2 { font-size: 28px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.03em; }
   </style>
 </head>
 <body>
 <main>
+  <header class="top">
+    <div class="logo">spb<span>.</span>love</div>
+    <button class="icon" id="theme" aria-label="Сменить тему">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </header>
 
   <section id="loadingView" class="active">
     <h1>Загрузка</h1>
@@ -140,79 +174,93 @@
     <div id="profileCard" class="card profile" hidden>
       <div class="band">
         <svg class="skyline" viewBox="0 0 360 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <rect x="0" y="72" width="360" height="24"/>
-          <rect x="52" y="54" width="44" height="18"/>
-          <polygon points="74,6 71,54 77,54"/>
-          <rect x="146" y="50" width="68" height="22"/>
-          <path d="M156 50 Q180 10 204 50 Z"/>
-          <rect x="177" y="20" width="6" height="12"/>
-          <polygon points="180,8 177,20 183,20"/>
-          <rect x="262" y="58" width="40" height="14"/>
-          <polygon points="282,4 278,58 286,58"/>
-          <rect x="318" y="62" width="30" height="10"/>
+          <rect x="0" y="72" width="360" height="24"/><rect x="52" y="54" width="44" height="18"/>
+          <polygon points="74,6 71,54 77,54"/><rect x="146" y="50" width="68" height="22"/>
+          <path d="M156 50 Q180 10 204 50 Z"/><rect x="177" y="20" width="6" height="12"/>
+          <polygon points="180,8 177,20 183,20"/><rect x="262" y="58" width="40" height="14"/>
+          <polygon points="282,4 278,58 286,58"/><rect x="318" y="62" width="30" height="10"/>
         </svg>
       </div>
-      <div class="monogram" id="cMono"></div>
+      <div class="avatar" id="cMono"></div>
       <div class="body">
         <h2 id="cName"></h2>
         <div class="meta" id="cMeta"></div>
         <p class="about" id="cAbout"></p>
       </div>
     </div>
-    <div class="empty" id="empty" hidden>
-      Пока подходящих анкет нет. Загляните позже: новые люди появляются каждый день.
-    </div>
+    <div class="empty" id="empty" hidden><b>Пока всё!</b>Подходящих анкет нет. Загляните позже: новые люди появляются каждый день.</div>
     <p class="error" id="feedError" role="alert"></p>
   </section>
 
-  <section id="matchesView">
-    <h1>Мэтчи</h1>
-    <p class="sub">Люди, которым вы понравились в ответ.</p>
+  <section id="likesView">
+    <h1>Симпатии</h1>
+    <p class="sub">Все твои знакомства в одном месте.</p>
+    <div class="sect"><h3>Взаимные мэтчи</h3><span class="badge" id="nMatches">0</span></div>
     <div id="matchList"></div>
-    <div class="empty" id="matchEmpty" hidden>Пока мэтчей нет. Они появятся, когда лайк станет взаимным.</div>
-    <p class="error" id="matchError" role="alert"></p>
+    <div class="box" id="matchEmpty" hidden>Когда симпатия станет взаимной, здесь появится кнопка для общения в Telegram.</div>
+    <div class="sect"><h3>Тебя лайкнули</h3><span class="badge" id="nLikes">0</span></div>
+    <div id="likeList"></div>
+    <div class="box" id="likeEmpty" hidden>Новых лайков пока нет. Продолжай знакомиться!</div>
+    <p class="error" id="likesError" role="alert"></p>
   </section>
 
   <section id="profileView">
-    <h1 id="formTitle">Ваша анкета</h1>
+    <h1>Профиль</h1>
+    <p class="sub">Так тебя видят другие.</p>
+    <div class="card">
+      <div class="pcard">
+        <div class="avatar" id="pMono"></div>
+        <div><h2 id="pName"></h2><div class="meta" id="pMeta"></div></div>
+      </div>
+      <button type="button" class="primary" id="editBtn">Редактировать</button>
+    </div>
+    <div class="card toggle">
+      <div class="t"><b id="visTitle">Анкета включена</b><span class="meta" id="visSub">Другие видят анкету</span></div>
+      <button type="button" class="switch" id="visSwitch" role="switch" aria-checked="true" aria-label="Показывать анкету"></button>
+    </div>
+    <div class="card">
+      <div class="head"><h3>Заполнено</h3><span class="pct" id="pct">0%</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+    <div class="card">
+      <div class="head"><h3>Обо мне</h3><button type="button" class="link" id="editAbout">Изменить</button></div>
+      <div id="pAbout" class="meta"></div>
+    </div>
+    <div class="card">
+      <div class="head"><h3>Параметры</h3><button type="button" class="link" id="editParams">Изменить</button></div>
+      <div class="grid">
+        <div><small>Район</small><b id="gDistrict"></b></div>
+        <div><small>Возраст</small><b id="gAge"></b></div>
+        <div><small>Я</small><b id="gGender"></b></div>
+        <div><small>Ищу</small><b id="gLooking"></b></div>
+      </div>
+    </div>
+    <p class="error" id="profError" role="alert"></p>
+  </section>
+
+  <section id="editView">
+    <h1 id="formTitle">Анкета</h1>
     <p class="sub">Знакомства в Санкт-Петербурге. Только для тех, кому исполнилось 18.</p>
     <form id="form" novalidate>
-      <label>Имя
-        <input id="name" maxlength="40" autocomplete="given-name" placeholder="Как вас зовут">
-      </label>
+      <label>Имя<input id="name" maxlength="40" autocomplete="given-name" placeholder="Как вас зовут"></label>
       <div class="row">
-        <label>Возраст
-          <input id="age" type="number" inputmode="numeric" min="18" max="99" placeholder="18+">
-        </label>
+        <label>Возраст<input id="age" type="number" inputmode="numeric" min="18" max="99" placeholder="18+"></label>
         <label>Я
-          <select id="gender">
-            <option value="">Выберите</option>
-            <option value="m">Парень</option>
-            <option value="f">Девушка</option>
-          </select>
+          <select id="gender"><option value="">Выберите</option><option value="m">Парень</option><option value="f">Девушка</option></select>
         </label>
       </div>
       <div class="row">
         <label>Ищу
-          <select id="looking">
-            <option value="">Выберите</option>
-            <option value="m">Парня</option>
-            <option value="f">Девушку</option>
-            <option value="any">Не важно</option>
-          </select>
+          <select id="looking"><option value="">Выберите</option><option value="m">Парня</option><option value="f">Девушку</option><option value="any">Не важно</option></select>
         </label>
-        <label>Район
-          <select id="district"></select>
-        </label>
+        <label>Район<select id="district"></select></label>
       </div>
-      <label>О себе
-        <textarea id="about" maxlength="300" placeholder="Чем занимаетесь, что любите, какие места в городе вам близки"></textarea>
-      </label>
+      <label>О себе<textarea id="about" maxlength="300" placeholder="Чем занимаетесь, что любите, какие места в городе вам близки"></textarea></label>
       <p class="error" id="error" role="alert"></p>
       <button type="submit" class="primary" id="save">Сохранить анкету</button>
+      <button type="button" class="secondary" id="cancel" hidden>Отмена</button>
     </form>
   </section>
-
 </main>
 
 <div class="actions" id="actions" hidden>
@@ -226,13 +274,13 @@
 
 <nav class="tabbar" role="tablist">
   <button class="tab" role="tab" data-tab="feed" aria-selected="true">
-    <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 15h6"/></svg>Лента
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.2 1-3.6 2.2-4.8.2 1.8 1 2.8 2.1 3.2C10 8.7 10.6 5.6 12 3z"/></svg>Главная
   </button>
-  <button class="tab" role="tab" data-tab="matches" aria-selected="false">
-    <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Мэтчи
+  <button class="tab" role="tab" data-tab="likes" aria-selected="false">
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.8-9.6-9.6A5.4 5.4 0 0 1 12 6.2a5.4 5.4 0 0 1 9.6 4.7c-2.1 4.8-9.6 9.6-9.6 9.6z"/></svg>Симпатии
   </button>
   <button class="tab" role="tab" data-tab="profile" aria-selected="false">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Моя анкета
+    <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Профиль
   </button>
 </nav>
 
@@ -251,8 +299,13 @@
   tg.expand();
 
   const API_URL = "https://dating-bot-nwuw.onrender.com";
-
   const $ = (id) => document.getElementById(id);
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
   const districts = [
     "Адмиралтейский", "Василеостровский", "Выборгский", "Калининский",
     "Кировский", "Колпинский", "Красногвардейский", "Красносельский",
@@ -260,10 +313,24 @@
     "Петродворцовый", "Приморский", "Пушкинский", "Фрунзенский", "Центральный"
   ];
   const genderWord = { m: "Парень", f: "Девушка" };
-
-  $("district").innerHTML =
-    '<option value="">Выберите</option>' +
+  const lookingWord = { m: "Парня", f: "Девушку", any: "Не важно" };
+  $("district").innerHTML = '<option value="">Выберите</option>' +
     districts.map((d) => `<option>${d}</option>`).join("");
+
+  // ---------- Тема ----------
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("theme", t); } catch (e) {}
+    try {
+      tg.setHeaderColor(t === "dark" ? "#120b0e" : "#f8f0f0");
+      tg.setBackgroundColor(t === "dark" ? "#120b0e" : "#f8f0f0");
+    } catch (e) {}
+  }
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
+  applyTheme(savedTheme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+  $("theme").addEventListener("click", () =>
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 
   async function api(path, method = "GET", body) {
     const res = await fetch(API_URL + path, {
@@ -275,8 +342,9 @@
     return res.json();
   }
 
-  let hasProfile = false;
+  let me = null;
   let current = null;
+  let tab = "feed";
 
   // ---------- Вкладки ----------
   function showView(id) {
@@ -284,33 +352,66 @@
     $(id).classList.add("active");
     window.scrollTo(0, 0);
   }
-
   function setTab(name) {
+    tab = name;
     document.querySelectorAll(".tab").forEach((t) =>
       t.setAttribute("aria-selected", String(t.dataset.tab === name)));
     document.body.classList.toggle("on-feed", name === "feed");
     $("actions").hidden = true;
     if (name === "feed") { showView("feedView"); openFeed(); }
-    else if (name === "matches") { showView("matchesView"); loadMatches(); }
-    else { $("formTitle").textContent = "Моя анкета"; showView("profileView"); }
+    else if (name === "likes") { showView("likesView"); loadLikes(); }
+    else { showView("profileView"); renderProfile(); }
   }
   document.querySelectorAll(".tab").forEach((t) =>
     t.addEventListener("click", () => setTab(t.dataset.tab)));
 
-  function enableTabs() {
-    hasProfile = true;
-    document.body.classList.add("tabs");
+  // ---------- Профиль ----------
+  function renderProfile() {
+    $("profError").textContent = "";
+    $("pMono").textContent = me.name.trim().charAt(0).toUpperCase();
+    $("pName").textContent = `${me.name}, ${me.age}`;
+    $("pMeta").textContent = `${me.district} район`;
+    $("pAbout").textContent = me.about || "Расскажите о себе: так проще начать разговор.";
+    $("gDistrict").textContent = me.district;
+    $("gAge").textContent = me.age;
+    $("gGender").textContent = genderWord[me.gender];
+    $("gLooking").textContent = lookingWord[me.looking];
+    const filled = [me.name, me.age, me.gender, me.looking, me.district, me.about].filter(Boolean).length;
+    const pct = Math.round((filled / 6) * 100);
+    $("pct").textContent = pct + "%";
+    $("barFill").style.width = pct + "%";
+    $("visSwitch").setAttribute("aria-checked", String(me.active));
+    $("visTitle").textContent = me.active ? "Анкета включена" : "Анкета скрыта";
+    $("visSub").textContent = me.active ? "Другие видят анкету" : "Тебя не показывают в ленте";
   }
+  $("visSwitch").addEventListener("click", async () => {
+    const next = !me.active;
+    $("visSwitch").disabled = true;
+    try {
+      await api("/api/visibility", "POST", { active: next });
+      me.active = next;
+      renderProfile();
+    } catch (err) {
+      $("profError").textContent = "Не удалось изменить: " + err.message;
+    } finally {
+      $("visSwitch").disabled = false;
+    }
+  });
 
-  // ---------- Анкета ----------
-  function fillForm(p) {
-    $("name").value = p.name;
-    $("age").value = p.age;
-    $("gender").value = p.gender;
-    $("looking").value = p.looking;
-    $("district").value = p.district;
-    $("about").value = p.about;
+  function openEdit() {
+    if (me) {
+      $("name").value = me.name; $("age").value = me.age; $("gender").value = me.gender;
+      $("looking").value = me.looking; $("district").value = me.district; $("about").value = me.about;
+    }
+    $("formTitle").textContent = me ? "Редактировать" : "Создайте анкету";
+    $("cancel").hidden = !me;
+    $("error").textContent = "";
+    showView("editView");
   }
+  $("editBtn").addEventListener("click", openEdit);
+  $("editAbout").addEventListener("click", openEdit);
+  $("editParams").addEventListener("click", openEdit);
+  $("cancel").addEventListener("click", () => setTab("profile"));
 
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -320,11 +421,9 @@
     const looking = $("looking").value;
     const district = $("district").value;
     const about = $("about").value.trim();
-
     let error = "";
     if (!name) error = "Введите имя.";
-    else if (!Number.isInteger(age) || age < 18 || age > 99)
-      error = "Возраст должен быть от 18 до 99 лет.";
+    else if (!Number.isInteger(age) || age < 18 || age > 99) error = "Возраст должен быть от 18 до 99 лет.";
     else if (!gender) error = "Укажите, кто вы.";
     else if (!looking) error = "Укажите, кого вы ищете.";
     else if (!district) error = "Выберите район.";
@@ -334,8 +433,10 @@
     $("save").disabled = true;
     try {
       await api("/api/profile", "POST", { name, age, gender, looking, district, about });
-      enableTabs();
-      setTab("feed");
+      const first = !me;
+      me = { name, age, gender, looking, district, about, active: me ? me.active : true };
+      document.body.classList.add("tabs");
+      setTab(first ? "feed" : "profile");
     } catch (err) {
       $("error").textContent = "Не удалось сохранить: " + err.message;
     } finally {
@@ -368,15 +469,19 @@
     $("actions").hidden = false;
   }
 
-  async function sendSwipe(liked) {
+  async function swipeTo(id, liked) {
+    const r = await api("/api/swipe", "POST", { to_id: id, liked });
+    if (r.match) showMatch(r);
+    return r;
+  }
+  async function feedSwipe(liked) {
     if (!current) return;
     $("skip").disabled = true;
     $("like").disabled = true;
     $("feedError").textContent = "";
     try {
-      const r = await api("/api/swipe", "POST", { to_id: current.tg_id, liked });
-      if (r.match) showMatch(r);
-      else await openFeed();
+      const r = await swipeTo(current.tg_id, liked);
+      if (!r.match) await openFeed();
     } catch (err) {
       $("feedError").textContent = "Не удалось отправить: " + err.message;
     } finally {
@@ -384,47 +489,65 @@
       $("like").disabled = false;
     }
   }
-  $("skip").addEventListener("click", () => sendSwipe(false));
-  $("like").addEventListener("click", () => sendSwipe(true));
+  $("skip").addEventListener("click", () => feedSwipe(false));
+  $("like").addEventListener("click", () => feedSwipe(true));
 
-  // ---------- Мэтчи ----------
-  async function loadMatches() {
-    $("matchError").textContent = "";
-    $("matchEmpty").hidden = true;
-    const list = $("matchList");
-    list.innerHTML = "";
-    let items;
+  // ---------- Симпатии ----------
+  function person(p) {
+    const row = el("div", "card person");
+    const info = el("div", "info");
+    info.append(el("div", "name", `${p.name}, ${p.age}`), el("div", "meta", `${p.district} район`));
+    row.append(el("div", "avatar", p.name.trim().charAt(0).toUpperCase()), info);
+    return row;
+  }
+  async function loadLikes() {
+    $("likesError").textContent = "";
+    let matches, likes;
     try {
-      items = await api("/api/matches");
+      [matches, likes] = await Promise.all([api("/api/matches"), api("/api/likes")]);
     } catch (err) {
-      $("matchError").textContent = "Не удалось загрузить мэтчи: " + err.message;
+      $("likesError").textContent = "Не удалось загрузить: " + err.message;
       return;
     }
-    if (!items.length) { $("matchEmpty").hidden = false; return; }
-    items.forEach((m) => {
-      const row = document.createElement("div");
-      row.className = "card match-item";
-      const mono = document.createElement("div");
-      mono.className = "monogram";
-      mono.textContent = m.name.trim().charAt(0).toUpperCase();
-      const info = document.createElement("div");
-      info.className = "info";
-      const name = document.createElement("div");
-      name.className = "name";
-      name.textContent = `${m.name}, ${m.age}`;
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      meta.textContent = `${m.district} район`;
-      info.append(name, meta);
-      row.append(mono, info);
+    $("nMatches").textContent = matches.length;
+    $("nLikes").textContent = likes.length;
+    $("matchEmpty").hidden = matches.length > 0;
+    $("likeEmpty").hidden = likes.length > 0;
+
+    const ml = $("matchList"); ml.innerHTML = "";
+    matches.forEach((m) => {
+      const row = person(m);
       if (m.link) {
-        const b = document.createElement("button");
-        b.className = "write";
-        b.textContent = "Написать";
+        const b = el("button", "write", "Написать");
         b.addEventListener("click", () => tg.openTelegramLink(m.link));
         row.append(b);
       }
-      list.append(row);
+      ml.append(row);
+    });
+
+    const ll = $("likeList"); ll.innerHTML = "";
+    likes.forEach((p) => {
+      const row = person(p);
+      const skip = el("button", "mini skip");
+      skip.setAttribute("aria-label", "Пропустить");
+      skip.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      const like = el("button", "mini like");
+      like.setAttribute("aria-label", "Нравится");
+      like.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.8-9.6-9.6A5.4 5.4 0 0 1 12 6.2a5.4 5.4 0 0 1 9.6 4.7c-2.1 4.8-9.6 9.6-9.6 9.6z"/></svg>';
+      const act = async (liked) => {
+        skip.disabled = like.disabled = true;
+        try {
+          const r = await swipeTo(p.tg_id, liked);
+          if (!r.match) loadLikes();
+        } catch (err) {
+          $("likesError").textContent = "Не удалось отправить: " + err.message;
+          skip.disabled = like.disabled = false;
+        }
+      };
+      skip.addEventListener("click", () => act(false));
+      like.addEventListener("click", () => act(true));
+      row.append(skip, like);
+      ll.append(row);
     });
   }
 
@@ -439,29 +562,27 @@
     $("matchWrite").hidden = !r.link;
     $("overlay").classList.add("open");
   }
-  function closeMatch() {
-    $("overlay").classList.remove("open");
-    openFeed();
-  }
   $("matchWrite").addEventListener("click", () => { if (matchLink) tg.openTelegramLink(matchLink); });
-  $("matchNext").addEventListener("click", closeMatch);
+  $("matchNext").addEventListener("click", () => {
+    $("overlay").classList.remove("open");
+    setTab(tab);
+  });
 
   // ---------- Старт ----------
   (async function init() {
     try {
       const p = await api("/api/profile");
       if (p) {
-        fillForm(p);
-        enableTabs();
+        me = p;
+        document.body.classList.add("tabs");
         setTab("feed");
       } else {
         const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
         if (u && u.first_name) $("name").value = u.first_name;
-        $("formTitle").textContent = "Создайте анкету";
-        showView("profileView");
+        openEdit();
       }
     } catch (err) {
-      showView("profileView");
+      openEdit();
       $("error").textContent = "Не удалось связаться с сервером: " + err.message;
     }
   })();
