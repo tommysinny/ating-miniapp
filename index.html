@@ -124,6 +124,10 @@
     .photo-actions { display: flex; gap: 10px; margin-top: 12px; }
     .photo-actions button { flex: 1; margin: 0; padding: 12px; }
 
+    .photo-pick { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .photo-pick .avatar { width: 88px; height: 88px; border-radius: 28px; font-size: 36px; }
+    .photo-pick .secondary { margin: 0; width: auto; padding: 12px 18px; }
+
     /* Симпатии */
     .sect { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
     .badge { min-width: 40px; text-align: center; padding: 4px 12px; border-radius: 999px; background: var(--surface2); font-weight: 700; }
@@ -243,7 +247,7 @@
     <div class="card">
       <div class="head"><h3>Параметры</h3><button type="button" class="link" id="editParams">Изменить</button></div>
       <div class="grid">
-        <div><small>Район</small><b id="gDistrict"></b></div>
+        <div><small>Университет</small><b id="gDistrict"></b></div>
         <div><small>Возраст</small><b id="gAge"></b></div>
         <div><small>Я</small><b id="gGender"></b></div>
         <div><small>Ищу</small><b id="gLooking"></b></div>
@@ -256,6 +260,11 @@
     <h1 id="formTitle">Анкета</h1>
     <p class="sub">Знакомства в Санкт-Петербурге. Только для тех, кому исполнилось 18.</p>
     <form id="form" novalidate>
+      <div class="photo-pick">
+        <div class="avatar" id="fPreview"></div>
+        <button type="button" class="secondary" id="fPhotoBtn">Добавить фото</button>
+        <input type="file" id="fPhotoFile" accept="image/*" hidden>
+      </div>
       <label>Имя<input id="name" maxlength="40" autocomplete="given-name" placeholder="Как вас зовут"></label>
       <div class="row">
         <label>Возраст<input id="age" type="number" inputmode="numeric" min="18" max="99" placeholder="18+"></label>
@@ -267,7 +276,7 @@
         <label>Ищу
           <select id="looking"><option value="">Выберите</option><option value="m">Парня</option><option value="f">Девушку</option><option value="any">Не важно</option></select>
         </label>
-        <label>Район<select id="district"></select></label>
+        <label>Университет<select id="district"></select></label>
       </div>
       <label>О себе<textarea id="about" maxlength="300" placeholder="Чем занимаетесь, что любите, какие места в городе вам близки"></textarea></label>
       <p class="error" id="error" role="alert"></p>
@@ -345,16 +354,46 @@
       node.textContent = "";
     }
   }
-  const districts = [
-    "Адмиралтейский", "Василеостровский", "Выборгский", "Калининский",
-    "Кировский", "Колпинский", "Красногвардейский", "Красносельский",
-    "Кронштадтский", "Курортный", "Московский", "Невский", "Петроградский",
-    "Петродворцовый", "Приморский", "Пушкинский", "Фрунзенский", "Центральный"
+  const universities = [
+    "СПбГУ",
+    "ИТМО",
+    "Политех (СПбПУ Петра Великого)",
+    "ЛЭТИ (СПбГЭТУ)",
+    "ВШЭ (Санкт-Петербург)",
+    "СПбГЭУ (ФИНЭК)",
+    "РГПУ им. Герцена",
+    "СПбГУТ им. Бонч-Бруевича",
+    "ГУАП",
+    "Военмех (БГТУ)",
+    "Горный университет",
+    "СПбГУПТД (Промтех и дизайн)",
+    "СПбГАСУ (Строительный)",
+    "ПГУПС (Путей сообщения)",
+    "ГУМРФ им. Макарова",
+    "СПбГТИ (Технологический институт)",
+    "РАНХиГС (СЗИУ)",
+    "СПбГМУ им. Павлова",
+    "СПбГПМУ (Педиатрический)",
+    "СЗГМУ им. Мечникова",
+    "Лесотехнический (СПбГЛТУ)",
+    "СПбГАУ (Аграрный)",
+    "СПбГИКиТ (Кино и ТВ)",
+    "СПбГИК (Институт культуры)",
+    "РГГМУ (Гидрометеорологический)",
+    "Университет ГПС МЧС",
+    "СПбГУ ГА (Гражданской авиации)",
+    "НГУ им. Лесгафта",
+    "ЛГУ им. Пушкина",
+    "Европейский университет",
+    "Академия им. Репина",
+    "Консерватория им. Римского-Корсакова",
+    "РХГА (Христианская гуманитарная)",
+    "Другой вуз",
   ];
   const genderWord = { m: "Парень", f: "Девушка" };
   const lookingWord = { m: "Парня", f: "Девушку", any: "Не важно" };
   $("district").innerHTML = '<option value="">Выберите</option>' +
-    districts.map((d) => `<option>${d}</option>`).join("");
+    universities.map((d) => `<option>${d}</option>`).join("");
 
   // ---------- Тема ----------
   function applyTheme(t) {
@@ -384,6 +423,7 @@
   let me = null;
   let current = null;
   let tab = "feed";
+  let pendingPhoto = null;
 
   // ---------- Вкладки ----------
   function showView(id) {
@@ -411,7 +451,7 @@
     $("photoBtn").textContent = me.has_photo ? "Сменить фото" : "Загрузить фото";
     $("photoDel").hidden = !me.has_photo;
     $("pName").textContent = `${me.name}, ${me.age}`;
-    $("pMeta").textContent = `${me.district} район`;
+    $("pMeta").textContent = me.district;
     $("pAbout").textContent = me.about || "Расскажите о себе: так проще начать разговор.";
     $("gDistrict").textContent = me.district;
     $("gAge").textContent = me.age;
@@ -445,6 +485,8 @@
       $("looking").value = me.looking; $("district").value = me.district; $("about").value = me.about;
     }
     $("formTitle").textContent = me ? "Редактировать" : "Создайте анкету";
+    pendingPhoto = null;
+    showFormPhoto();
     $("cancel").hidden = !me;
     $("error").textContent = "";
     showView("editView");
@@ -467,7 +509,7 @@
     else if (!Number.isInteger(age) || age < 18 || age > 99) error = "Возраст должен быть от 18 до 99 лет.";
     else if (!gender) error = "Укажите, кто вы.";
     else if (!looking) error = "Укажите, кого вы ищете.";
-    else if (!district) error = "Выберите район.";
+    else if (!district) error = "Выберите университет.";
     $("error").textContent = error;
     if (error) return;
 
@@ -481,6 +523,17 @@
         name, age, gender, looking, district, about, active: me ? me.active : true,
       };
       document.body.classList.add("tabs");
+      if (pendingPhoto) {
+        try {
+          await api("/api/photo", "POST", { data: pendingPhoto });
+          photoCache.delete(me.tg_id);
+          me.has_photo = true;
+          pendingPhoto = null;
+        } catch (err) {
+          $("error").textContent = "Анкета сохранена, но фото не загрузилось: " + err.message + ". Нажмите «Сохранить анкету» ещё раз.";
+          return;
+        }
+      }
       setTab(first ? "feed" : "profile");
     } catch (err) {
       $("error").textContent = "Не удалось сохранить: " + err.message;
@@ -503,7 +556,7 @@
     }
     if (!current) { $("empty").hidden = false; return; }
     $("cName").textContent = `${current.name}, ${current.age}`;
-    $("cMeta").textContent = `${genderWord[current.gender]} · ${current.district} район`;
+    $("cMeta").textContent = `${genderWord[current.gender]} · ${current.district}`;
     $("cAbout").textContent = current.about;
     paintAvatar($("cMono"), current);
     $("cHero").style.backgroundImage = "";
@@ -551,7 +604,7 @@
   function person(p) {
     const row = el("div", "card person");
     const info = el("div", "info");
-    info.append(el("div", "name", `${p.name}, ${p.age}`), el("div", "meta", `${p.district} район`));
+    info.append(el("div", "name", `${p.name}, ${p.age}`), el("div", "meta", p.district));
     const av = el("div", "avatar");
     paintAvatar(av, p);
     row.append(av, info);
@@ -670,6 +723,39 @@
       renderProfile();
     } catch (err) {
       $("profError").textContent = "Не удалось удалить фото: " + err.message;
+    }
+  });
+
+  // ---------- Фото в форме ----------
+  function showFormPhoto() {
+    const node = $("fPreview");
+    node.classList.remove("has-img");
+    node.style.backgroundImage = "";
+    node.dataset.pid = "";
+    node.textContent = ($("name").value.trim().charAt(0) || "?").toUpperCase();
+    if (pendingPhoto) {
+      node.style.backgroundImage = `url("${pendingPhoto}")`;
+      node.classList.add("has-img");
+      node.textContent = "";
+    } else if (me && me.has_photo) {
+      paintAvatar(node, me);
+    }
+    $("fPhotoBtn").textContent = (pendingPhoto || (me && me.has_photo)) ? "Сменить фото" : "Добавить фото";
+  }
+  $("name").addEventListener("input", () => {
+    if (!pendingPhoto && !(me && me.has_photo)) showFormPhoto();
+  });
+  $("fPhotoBtn").addEventListener("click", () => $("fPhotoFile").click());
+  $("fPhotoFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    $("error").textContent = "";
+    try {
+      pendingPhoto = await toJpeg(file);
+      showFormPhoto();
+    } catch (err) {
+      $("error").textContent = "Не удалось открыть фото: " + err.message;
     }
   });
 
